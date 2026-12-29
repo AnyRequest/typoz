@@ -1,5 +1,5 @@
 /**
- * @jest-environment jsdom
+ * @vitest-environment jsdom
  */
 import Typoz from '../src/index.js';
 import { describe, expect, it, vitest } from 'vitest';

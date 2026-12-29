@@ -14,12 +14,12 @@ export default defineConfig({
       '**/examples/**',
     ],
     
-    reporters: ['default', 'html', 'verbose'],
+    reporters: ['default'],
     coverage: {
-      enabled: true,
+      enabled: false,
       reporter: ['html'],
     },
-    ui: true,
+    ui: false,
     benchmark: {
       reporters: 'verbose',
       outputFile: 'html',

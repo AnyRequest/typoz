@@ -1,5 +1,5 @@
 /**
- * @version 0.1.2
+ * @version 0.1.3
  */
 
 import TypeNode from '@/models/TypeNode';
@@ -225,7 +225,7 @@ export class Typoz {
         (builder) => builder.name === name,
       );
       if (builder) {
-        builder.resumeRender();
+        builder.pauseRender();
       }
     } else {
       /* typing node control */

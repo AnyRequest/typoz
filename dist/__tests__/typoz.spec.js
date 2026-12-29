@@ -1,5 +1,5 @@
 /**
- * @jest-environment jsdom
+ * @vitest-environment jsdom
  */
 import Typoz, { KoreanParser, Parser } from '../src/index.js';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';

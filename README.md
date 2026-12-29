@@ -4,11 +4,15 @@
 
 ## Version
 
-`v0.1.2`
+`v0.1.3`
 
 ## Typoz의 한글 분해, 조합
 
 `음소` -> `음절` \[조합\], `음절` -> `음소` \[분해\] 하며, 한글을 입력할 때 나타나는 자모의 조합 효과를 그대로 재현합니다.
+
+## Demo
+
+[https://anyrequest.github.io/typoz/](https://anyrequest.github.io/typoz/)
 
 ## Installation
 
@@ -20,10 +24,10 @@ pnpm add typoz
 ## CDN
 
 ```html
-<script src="https://www.unpkg.com/typoz@0.1.2/umd/typoz.min.js"></script>
+<script src="https://www.unpkg.com/typoz@0.1.3/dist/umd/typoz.min.js"></script>
 ```
 
-## Congifuration
+## Configuration
 
 ```javascript
 import Typoz from 'typoz';

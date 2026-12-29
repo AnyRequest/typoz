@@ -1,5 +1,5 @@
 /**
- * @version 0.1.2
+ * @version 0.1.3
  */
 import TypeNode from '../models/TypeNode.js';
 import Parser from '../modules/Parser.js';
@@ -169,7 +169,7 @@ export class Typoz {
             /* builder control */
             const builder = this.typeBuilderNodes.find((builder) => builder.name === name);
             if (builder) {
-                builder.resumeRender();
+                builder.pauseRender();
             }
         }
         else {

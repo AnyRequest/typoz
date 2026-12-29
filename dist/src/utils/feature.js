@@ -1,10 +1,23 @@
-export function recursiveConfigApply(config, customConfigs) {
+/**
+ * 속도값 검증: 양의 유한한 숫자가 아니면 fallback을 반환합니다.
+ * speed.write/erase가 0 이하이면 간격 계산이 무한대가 되는 것을 막습니다.
+ */
+export function validSpeed(value, fallback) {
+    return typeof value === 'number' && Number.isFinite(value) && value > 0
+        ? value
+        : fallback;
+}
+export function recursiveConfigApply(config, customConfigs, parentKey) {
     for (const key of Object.keys(customConfigs)) {
         if (typeof config[key] !== 'string' &&
             typeof config[key] !== 'number' &&
             typeof config[key] !== 'boolean' &&
             !(config[key] instanceof Array)) {
-            recursiveConfigApply(config[key], customConfigs[key]);
+            recursiveConfigApply(config[key], customConfigs[key], key);
+        }
+        else if (parentKey === 'speed' && (key === 'write' || key === 'erase')) {
+            // 잘못된 속도값은 기존(기본) 값을 유지합니다.
+            config[key] = validSpeed(customConfigs[key], config[key]);
         }
         else {
             config[key] = customConfigs[key];
@@ -13,13 +26,40 @@ export function recursiveConfigApply(config, customConfigs) {
 }
 export function createEl(name, content, attribute) {
     const el = document.createElement(name);
-    el.innerHTML = content;
+    // 사용자 텍스트가 HTML로 해석되지 않도록 textContent로 넣습니다.
+    el.textContent = content;
     if (attribute) {
         el.setAttribute(attribute.name, attribute.value);
     }
     return el;
 }
+const SAFE_CSS_COLOR = /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+|(?:rgb|rgba|hsl|hsla)\([0-9.,%\s/]+\)|var\(--[a-zA-Z0-9-_]+\)|transparent|currentColor)$/;
+function safeCssColor(color) {
+    return typeof color === 'string' && SAFE_CSS_COLOR.test(color.trim())
+        ? color.trim()
+        : '#56565656';
+}
+function escapeCssString(value) {
+    return String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .replace(/</g, '\\3C ')
+        .replace(/[\u0000-\u001f\u007f]/g, '');
+}
+function safeCssNumber(value, fallback) {
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0
+        ? value
+        : fallback;
+}
 export function getCursorStyle({ blink, blinkTime = 1, content = '', color = '#56565656', dir = 'vertical', size = 1, distance = 0.1, }, name, isBuilder = false) {
+    color = safeCssColor(color);
+    content = escapeCssString(content);
+    size = safeCssNumber(size, 1);
+    distance = safeCssNumber(distance, 0.1);
+    blinkTime = safeCssNumber(blinkTime, 1);
+    if (dir !== 'horizontal')
+        dir = 'vertical';
+    name = name ? escapeCssString(name) : name;
     const direction = {
         vertical: `height: ${size}em; width: 0px; box-shadow: 0 0 0 ${size * 2.5}px ${color}; margin-left: ${distance}em;`,
         horizontal: `width: ${size * 0.6}em; height: calc(${size * 0.35}em * 0.35); /* margin-left: ${distance}em; */`,
@@ -52,7 +92,7 @@ export function trimInnerText(target) {
 export function initializeTypozStyle(styles) {
     if (document.head.querySelector('[typoz-styles]')) {
         const typozDefaultStyle = document.head.querySelector('[typoz-styles]');
-        typozDefaultStyle.innerHTML += styles;
+        typozDefaultStyle.textContent += styles;
     }
     else {
         const typozDefaultStyle = createEl('style', styles);

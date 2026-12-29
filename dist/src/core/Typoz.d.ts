@@ -1,5 +1,5 @@
 /**
- * @version 0.1.2
+ * @version 0.1.3
  */
 import TypeNode from '../models/TypeNode.js';
 import type { HTMLTypozElement, Options, RecursivePartial } from '../index.js';

@@ -1,4 +1,9 @@
-import { createEl, createName, getCursorStyle } from '@/utils/feature';
+import {
+  createEl,
+  createName,
+  getCursorStyle,
+  validSpeed,
+} from '@/utils/feature';
 import type { HTMLTypozElement, OmitNodesOptions, Options } from '..';
 
 export default class TypeNode {
@@ -59,6 +64,11 @@ export default class TypeNode {
       (_) => _ && _.length > 0 && _[0].length > 0 && _[0][0].length > 0,
     );
 
+    if (this.config?.speed) {
+      this.config.speed.write = validSpeed(this.config.speed.write, 1);
+      this.config.speed.erase = validSpeed(this.config.speed.erase, 5);
+    }
+
     this.setup();
   }
 
@@ -82,7 +92,7 @@ export default class TypeNode {
   private setup() {
     Object.freeze(this.typingList);
     Object.freeze(this.config);
-    this.element.innerHTML = '';
+    this.element.textContent = '';
     this.element.setAttribute('typoz-id', '' + this.id);
     this.element.setAttribute('typoz-name', this.name);
     this.element.setAttribute('typoz-processed', '');
@@ -118,7 +128,11 @@ export default class TypeNode {
    */
   /* istanbul ignore next */
   resume() {
-    this.play(true);
+    if (this.play) {
+      const play = this.play;
+      this.play = undefined;
+      play(true);
+    }
     this.stop = false;
   }
 
@@ -146,7 +160,7 @@ export default class TypeNode {
     this.pause();
     this.clear();
     if ('typings' in this.element) {
-      this.element.innerHTML = this.element.typings[0];
+      this.element.textContent = this.element.typings[0];
       delete this.element['typings'];
     }
     if ('typozConfig' in this.element) {
@@ -207,8 +221,8 @@ export default class TypeNode {
   private renderEraseDivide(eraseArray: string[][]): Promise<unknown> {
     /* istanbul ignore next */
     return new Promise((resolve) => {
-      const origin = [...this.element.innerText].map(
-        (t) => createEl('span', t).outerHTML,
+      const origin = [...this.element.innerText].map((t) =>
+        createEl('span', t),
       );
       let pointer = origin.length;
       let word = eraseArray.pop();
@@ -227,15 +241,14 @@ export default class TypeNode {
             word = eraseArray.pop();
             pointer -= 1;
           }
-          this.element.innerHTML = '';
-          this.element.innerHTML = origin.slice(0, pointer).join('');
+          this.element.replaceChildren(...origin.slice(0, pointer));
         } else {
-          this.element.innerHTML = [
+          this.element.replaceChildren(
             ...origin.slice(0, pointer - 1),
-            createEl('span', word.pop()).outerHTML,
-          ].join('');
+            createEl('span', word.pop()),
+          );
         }
-      }, (1 / this.config.speed.erase) * 100);
+      }, (1 / validSpeed(this.config.speed.erase, 5)) * 100);
       this.intervalQueue.push(eraseLoop);
     });
   }
@@ -260,17 +273,17 @@ export default class TypeNode {
         if (word.length === 0) {
           if (writeArray.length === 0) {
             clearInterval(writeLoop);
-            this.element.innerHTML = change.join('');
+            this.element.replaceChildren(...change);
             resolve(true);
           } else {
             word = writeArray.shift();
             pointer += 1;
           }
         } else {
-          change[pointer] = createEl('span', word.shift()).outerHTML;
-          this.element.innerHTML = change.join('');
+          change[pointer] = createEl('span', word.shift());
+          this.element.replaceChildren(...change);
         }
-      }, (1 / this.config.speed.write) * 100);
+      }, (1 / validSpeed(this.config.speed.write, 1)) * 100);
       this.intervalQueue.push(writeLoop);
     });
   }
@@ -305,7 +318,7 @@ export default class TypeNode {
         } else {
           this.element.innerText = origin.slice(0, pointer - 1) + word.pop();
         }
-      }, (1 / this.config.speed.erase) * 100);
+      }, (1 / validSpeed(this.config.speed.erase, 5)) * 100);
       this.intervalQueue.push(eraseLoop);
     });
   }
@@ -340,7 +353,7 @@ export default class TypeNode {
           change[pointer] = word.shift();
           this.element.innerText = change.join('');
         }
-      }, (1 / this.config.speed.write) * 100);
+      }, (1 / validSpeed(this.config.speed.write, 1)) * 100);
       this.intervalQueue.push(writeLoop);
     });
   }

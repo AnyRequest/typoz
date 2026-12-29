@@ -1,4 +1,5 @@
 import {
+  copyConfig,
   createEl,
   createName,
   deprecatedMessage,
@@ -6,6 +7,7 @@ import {
   getCursorStyle,
   initializeTypozStyle,
   recursiveConfigApply,
+  validSpeed,
 } from '@/utils/feature';
 import { DEFAULT_CONFIG } from '@/utils/global.instance';
 import type {
@@ -43,7 +45,7 @@ export default class TypeBuilder {
   /** @property {string} name 타입빌더 고유 랜덤 네임 */
   name: string;
   /** @property {OmitNodesOptions} config 타입빌더 설정 */
-  _config: OmitNodesOptions = DEFAULT_CONFIG;
+  _config: OmitNodesOptions = copyConfig(DEFAULT_CONFIG);
   /**
    * @property {HTMLTypozElement} typeNode 타입빌더 지정 요소
    */
@@ -104,6 +106,10 @@ export default class TypeBuilder {
    * });
    */
   pauseRender() {
+    if (this.pauseSignal && this.resumeResolver) {
+      // 이미 일시정지 상태면 기존 resolver를 덮어쓰지 않습니다.
+      return;
+    }
     this.pauseSignal = true;
     this.pausePromise = new Promise<boolean>((resolve) => {
       this.resumeResolver = resolve;
@@ -116,6 +122,11 @@ export default class TypeBuilder {
    * @see pauseRender
    */
   resumeRender() {
+    if (!this.resumeResolver) {
+      // 일시정지한 적 없으면 아무것도 하지 않습니다.
+      this.pauseSignal = false;
+      return;
+    }
     this.resumeResolver(true);
     this.pauseSignal = false;
     this.resumeResolver = undefined;
@@ -182,7 +193,7 @@ export default class TypeBuilder {
     this.typeNode.setAttribute('typoz-node-builder-name', this.name);
     this.typeNode.setAttribute('typoz-node-builder', '');
     this.typeNode.setAttribute('typoz-processed', '');
-    this.typeNode.innerHTML = '';
+    this.typeNode.textContent = '';
     return this;
   }
 
@@ -208,7 +219,7 @@ export default class TypeBuilder {
     this.typeNode.setAttribute('typoz-node-builder-name', this.name);
     this.typeNode.setAttribute('typoz-node-builder', '');
     this.typeNode.setAttribute('typoz-processed', '');
-    this.typeNode.innerHTML = '';
+    this.typeNode.textContent = '';
     return this;
   }
 
@@ -262,7 +273,7 @@ export default class TypeBuilder {
       // this.content.splice(this.pointer, 0, letter);
       this.cursorUpdate(1);
       this.renderContent();
-      return await this.wait((1 / this._config.speed.write) * 100);
+      return await this.wait((1 / validSpeed(this._config.speed.write, 1)) * 100);
     });
   }
 
@@ -274,7 +285,7 @@ export default class TypeBuilder {
         .concat(this.content.slice(this.pointer));
       this.cursorUpdate(point);
       this.renderContent();
-      return await this.wait((1 / this._config.speed.write) * 100);
+      return await this.wait((1 / validSpeed(this._config.speed.write, 1)) * 100);
     });
     return this;
   }
@@ -284,7 +295,7 @@ export default class TypeBuilder {
       this.content.splice(this.pointer, 1, word);
       this.cursorUpdate(point);
       this.renderContent();
-      return await this.wait((1 / this._config.speed.write) * 100);
+      return await this.wait((1 / validSpeed(this._config.speed.write, 1)) * 100);
     });
     return this;
   }
@@ -303,6 +314,7 @@ export default class TypeBuilder {
    */
   write(word: string, speed: number): TypeBuilder;
   write(word: string, speed?: number): TypeBuilder {
+    if (speed !== undefined) speed = validSpeed(speed, 1);
     for (const letter of word) {
       if (this.parser.koreanParser.isKorean(letter)) {
         const parsedKoreanLetter = this.parser.categorizing(letter);
@@ -319,7 +331,7 @@ export default class TypeBuilder {
               return await this.wait(
                 speed
                   ? (1 / speed) * 100
-                  : (1 / this._config.speed.write) * 100,
+                  : (1 / validSpeed(this._config.speed.write, 1)) * 100,
               );
             });
           } else {
@@ -329,7 +341,7 @@ export default class TypeBuilder {
               return await this.wait(
                 speed
                   ? (1 / speed) * 100
-                  : (1 / this._config.speed.write) * 100,
+                  : (1 / validSpeed(this._config.speed.write, 1)) * 100,
               );
             });
           }
@@ -338,7 +350,7 @@ export default class TypeBuilder {
           this.cursorUpdate(1);
           this.renderContent();
           return await this.wait(
-            speed ? (1 / speed) * 100 : (1 / this._config.speed.write) * 100,
+            speed ? (1 / speed) * 100 : (1 / validSpeed(this._config.speed.write, 1)) * 100,
           );
         });
       } else {
@@ -391,6 +403,7 @@ export default class TypeBuilder {
    */
   erase(/** @default 1 */ value: number, speed: number): TypeBuilder;
   erase(/** @default 1 */ value: number = 1, speed?: number): TypeBuilder {
+    if (speed !== undefined) speed = validSpeed(speed, 5);
     for (let i = 0; i < value; i++) {
       this.addTask(async () => {
         this.cursorUpdate(-1);
@@ -399,7 +412,7 @@ export default class TypeBuilder {
         return await this.wait(
           speed
             ? (1 / speed) * 100
-            : (1 / (this._config.speed.erase / 2)) * 100,
+            : (1 / (validSpeed(this._config.speed.erase, 5) / 2)) * 100,
         );
       });
     }
@@ -444,6 +457,7 @@ export default class TypeBuilder {
    */
   allErase(speed: number): TypeBuilder;
   allErase(speed?: number): TypeBuilder {
+    if (speed !== undefined) speed = validSpeed(speed, 5);
     this.addTask(async () => {
       while (this.content.length > 0) {
         this.cursorUpdate(-1);
@@ -452,12 +466,12 @@ export default class TypeBuilder {
         await this.wait(
           speed
             ? (1 / (speed / 2) / 5) * 100
-            : (1 / (this._config.speed.erase / 2) / 5) * 100,
+            : (1 / (validSpeed(this._config.speed.erase, 5) / 2) / 5) * 100,
         );
       }
       return speed
         ? (1 / (speed / 2) / 5) * 100
-        : (1 / (this._config.speed.erase / 2) / 5) * 100;
+        : (1 / (validSpeed(this._config.speed.erase, 5) / 2) / 5) * 100;
     });
     return this;
   }
@@ -494,6 +508,7 @@ export default class TypeBuilder {
    */
   move(value: number, speed: number): TypeBuilder;
   move(value: number, speed?: number): TypeBuilder {
+    if (speed !== undefined) speed = validSpeed(speed, 1);
     const abs = Math.abs(value);
     const amount = Math.floor(Math.abs(value) / value);
     for (let i = 0; i < abs; i++) {
@@ -587,7 +602,7 @@ export default class TypeBuilder {
         this.cursorUpdate(-1);
         this.content.pop();
         this.renderContent();
-        await this.wait((1 / (this._config.speed.erase / 2) / 5) * 100);
+        await this.wait((1 / (validSpeed(this._config.speed.erase, 5) / 2) / 5) * 100);
       }
       await this.wait(this._config.delay * 1000);
     }
@@ -601,21 +616,20 @@ export default class TypeBuilder {
    * See {@link TypeBuilder.content}
    */
   private renderContent() {
-    this.typeNode.innerHTML = this.content
-      .map(
-        (_, __) =>
-          createEl(
-            'span',
-            _,
-            __ === this.pointer - 1
-              ? {
-                  name: 'typoz-cursor',
-                  value: '',
-                }
-              : undefined,
-          ).outerHTML,
-      )
-      .join('');
+    this.typeNode.replaceChildren(
+      ...this.content.map((_, __) =>
+        createEl(
+          'span',
+          _,
+          __ === this.pointer - 1
+            ? {
+                name: 'typoz-cursor',
+                value: '',
+              }
+            : undefined,
+        ),
+      ),
+    );
   }
 
   /**
