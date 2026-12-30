@@ -10,7 +10,6 @@ type PreviewProps = {
   lang: string;
   code: string;
   addCodes?: ReactElement | ReactElement[];
-  // children: ReactElement;
 };
 
 function Preview({
@@ -24,10 +23,12 @@ function Preview({
 }: PreviewProps) {
   return (
     <Paper
+      variant="outlined"
       component={Stack}
       gap={2}
       sx={{
-        p: 3,
+        p: { xs: 2.5, sm: 3.5 },
+        borderRadius: '16px',
       }}
     >
       <Typography fontWeight={700} variant="h6">
@@ -37,12 +38,24 @@ function Preview({
         {...(typozId && { id: typozId })}
         {...(typozClass && { className: typozClass })}
         sx={{
-          minHeight: '3em',
+          minHeight: '3.5em',
+          display: 'flex',
+          alignItems: 'center',
+          px: 2.5,
+          py: 2,
+          borderRadius: '12px',
+          border: 1,
+          borderStyle: 'dashed',
+          borderColor: 'divider',
+          bgcolor: (theme) =>
+            theme.palette.mode === 'light' ? '#f8f9f7' : 'rgba(255,255,255,0.03)',
+          fontSize: '1.0625rem',
+          lineHeight: 1.6,
         }}
       >
         {desc}
       </Box>
-      <Stack gap={1} sx={{ flex: 1 }}>
+      <Stack gap={1} sx={{ flex: 1, '& > *': { my: '0 !important' } }}>
         {addCodes}
         <CodeBlock language={lang} code={code.trim()} />
       </Stack>

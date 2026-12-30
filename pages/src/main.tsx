@@ -17,15 +17,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <>
     <GlobalStyles
       styles={`
-      html {
-      }
       html, body {
         margin: 0;
-        height: 100vh;
-        overflow: hidden;
-      }
-      body{
-        overflow:auto;
+        min-height: 100%;
       }
     `}
     />

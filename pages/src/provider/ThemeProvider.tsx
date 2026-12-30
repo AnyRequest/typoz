@@ -1,12 +1,5 @@
 import { ThemeProvider } from '@emotion/react';
 import { PaletteMode, ThemeOptions, createTheme } from '@mui/material';
-import {
-  blueGrey,
-  deepOrange,
-  green,
-  grey,
-  indigo,
-} from '@mui/material/colors';
 import { ReactElement, createContext, useMemo, useState } from 'react';
 
 export const ColorModeContext = createContext({
@@ -15,10 +8,29 @@ export const ColorModeContext = createContext({
   mode: () => {
     return '' as PaletteMode;
   },
-  // getLogo: () => {
-  //   return '' as string;
-  // },
 });
+
+const fontFamily = [
+  'Pretendard',
+  '-apple-system',
+  'BlinkMacSystemFont',
+  '"Segoe UI"',
+  'Roboto',
+  '"Helvetica Neue"',
+  '"Apple SD Gothic Neo"',
+  '"Malgun Gothic"',
+  'sans-serif',
+].join(', ');
+
+const monoFontFamily = [
+  '"JetBrains Mono"',
+  '"SF Mono"',
+  'ui-monospace',
+  'Menlo',
+  'Consolas',
+  '"Liberation Mono"',
+  'monospace',
+].join(', ');
 
 const getDesignTokens = (mode: PaletteMode) =>
   ({
@@ -26,34 +38,134 @@ const getDesignTokens = (mode: PaletteMode) =>
       mode,
       ...(mode === 'light'
         ? {
-            // palette values for light mode
-            primary: green,
-            // divider: amber[200],
-            text: {
-              primary: grey[900],
-              secondary: grey[800],
+            primary: {
+              main: '#0e7a5f',
+              light: '#14a37e',
+              dark: '#0a5c48',
+              contrastText: '#ffffff',
             },
             secondary: {
-              main: '#9B111E',
+              main: '#475467',
+              light: '#667085',
+              dark: '#344054',
+              contrastText: '#ffffff',
+            },
+            divider: '#e4e7ec',
+            text: {
+              primary: '#101828',
+              secondary: '#475467',
+              disabled: '#98a2b3',
             },
             background: {
-              default: '#F8F8F8',
-              paper: '#F8F8F8',
+              default: '#fbfbfa',
+              paper: '#ffffff',
             },
           }
         : {
-            // palette values for dark mode
-            primary: blueGrey,
-            divider: deepOrange[700],
+            primary: {
+              main: '#2fbf9b',
+              light: '#5fd3b3',
+              dark: '#1f9d7c',
+              contrastText: '#06231b',
+            },
+            secondary: {
+              main: '#98a2b3',
+              light: '#d0d5dd',
+              dark: '#667085',
+              contrastText: '#101828',
+            },
+            divider: '#232a33',
             background: {
-              default: '#1b1c2e',
-              paper: indigo['800'],
+              default: '#0b0f14',
+              paper: '#12181f',
             },
             text: {
-              primary: '#ffffff',
-              secondary: grey[500],
+              primary: '#f2f4f7',
+              secondary: '#98a2b3',
+              disabled: '#475467',
             },
           }),
+    },
+    shape: {
+      borderRadius: 8,
+    },
+    typography: {
+      fontFamily,
+      h1: {
+        fontSize: 'clamp(2.5rem, 6vw, 4rem)',
+        fontWeight: 800,
+        lineHeight: 1.12,
+        letterSpacing: '-0.03em',
+      },
+      h2: {
+        fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
+        fontWeight: 750,
+        lineHeight: 1.2,
+        letterSpacing: '-0.025em',
+      },
+      h3: {
+        fontSize: 'clamp(1.5rem, 3vw, 2rem)',
+        fontWeight: 700,
+        lineHeight: 1.25,
+        letterSpacing: '-0.02em',
+      },
+      h4: {
+        fontSize: 'clamp(1.375rem, 2.5vw, 1.75rem)',
+        fontWeight: 700,
+        lineHeight: 1.3,
+        letterSpacing: '-0.02em',
+      },
+      h5: { fontWeight: 650, letterSpacing: '-0.01em' },
+      h6: { fontWeight: 650, letterSpacing: '-0.01em' },
+      body1: { fontSize: '1rem', lineHeight: 1.7 },
+      body2: { fontSize: '0.875rem', lineHeight: 1.65 },
+      button: { fontWeight: 600, letterSpacing: 0 },
+    },
+    components: {
+      MuiButton: {
+        styleOverrides: {
+          root: {
+            textTransform: 'none',
+            borderRadius: 8,
+            boxShadow: 'none',
+            '&:hover': { boxShadow: 'none' },
+          },
+          sizeLarge: {
+            padding: '10px 22px',
+            fontSize: '1rem',
+          },
+        },
+      },
+      MuiPaper: {
+        styleOverrides: {
+          root: {
+            backgroundImage: 'none',
+          },
+          outlined: {
+            borderColor: mode === 'light' ? '#e4e7ec' : '#232a33',
+          },
+        },
+      },
+      MuiChip: {
+        styleOverrides: {
+          root: { fontWeight: 600 },
+        },
+      },
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: {
+            fontFamily,
+            WebkitFontSmoothing: 'antialiased',
+            textRendering: 'optimizeLegibility',
+          },
+          'code, pre': {
+            fontFamily: monoFontFamily,
+          },
+          '::selection': {
+            backgroundColor: mode === 'light' ? '#bfe9db' : '#14532d',
+          },
+        },
+      },
     },
   } as ThemeOptions);
 
@@ -65,7 +177,6 @@ export default function CustomThemeProvider({
   const [mode, setMode] = useState<PaletteMode>('light');
   const colorMode = useMemo(
     () => ({
-      // The dark mode switch would invoke this method
       toggleColorMode: () => {
         setMode((prevMode: PaletteMode) =>
           prevMode === 'light' ? 'dark' : 'light',
@@ -77,16 +188,10 @@ export default function CustomThemeProvider({
       mode: () => {
         return mode;
       },
-      // getLogo() {
-      //   return mode === 'dark'
-      //     ? BASE_PATH + 'logo/typoz-logo-w-fit.png'
-      //     : BASE_PATH + 'logo/typoz-logo-bw-fit.png';
-      // },
     }),
     [mode],
   );
 
-  // Update the theme only if the mode changes
   const theme = useMemo(() => createTheme(getDesignTokens(mode)), [mode]);
 
   return (

@@ -1,7 +1,14 @@
+html {
+  scroll-behavior: smooth;
+}
+
 html,
 body {
-  overflow: hidden;
-  height: 100%;
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
 }
 
 canvas {
